@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0a0b0d;
+  }
+
+  body {
+    font-family: var(--font-work-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes mistDrift {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(18px, 0px, 0px);
+  }
+}
+
+@keyframes mistDriftReverse {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(-16px, 0px, 0px);
+  }
+}
+
+@keyframes flagPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes flagSway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle var(--twinkle-duration, 4.5s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+.animate-mist-drift {
+  animation: mistDrift 18s ease-in-out infinite;
+}
+
+.animate-mist-drift-reverse {
+  animation: mistDriftReverse 22s ease-in-out infinite;
+}
+
+.animate-flag-pulse {
+  animation: flagPulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-flag-sway {
+  transform-origin: 4px 115px;
+  animation: flagSway 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-twinkle,
+  .animate-mist-drift,
+  .animate-mist-drift-reverse,
+  .animate-flag-pulse,
+  .animate-flag-sway {
+    animation: none !important;
+  }
+}

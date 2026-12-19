@@ -13,11 +13,12 @@ Personal portfolio built from your Figma design using **Next.js (App Router)**, 
   - **Vapor and ice motes**: canvas particles that fall *upwards*, swirling around the cursor and bursting on click
   - Falls back to the static illustration without WebGL or with `prefers-reduced-motion`
 - Scroll parallax on the cloud bank and moon, plus twinkling stars
+- Monochrome editorial resume at `/about`, also available from **read more..** and **Summit · About**, with Yesun’s education, EduSpark experience, achievements, and skills
 - Centralized content configuration in [`src/data/portfolio.ts`](src/data/portfolio.ts)
 
 ## Customizing Your Content
 
-Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to replace placeholder copy, project details, Lighten links, and social/contact handles (`hello@yesun.dev`, GitHub, X, etc.). All static illustrations live in `public/assets/`.
+Edit `ABOUT_DATA` in [`src/data/portfolio.ts`](src/data/portfolio.ts) to update the resume. Bracketed contact details, social handles, dates, and the portrait are intentional placeholders; they are displayed as text, not active links. Replace the portrait placeholder in [`AboutResume.tsx`](src/components/AboutResume.tsx) when a real photo is available. `PORTFOLIO_DATA` contains the mountain checkpoint copy and the unchanged Lighten content. All static illustrations live in `public/assets/`.
 
 ## Local Development
 

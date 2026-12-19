@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Flag, Sparkles, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Flag, X } from "lucide-react";
 import { FlagSection, PORTFOLIO_DATA } from "@/data/portfolio";
+import { AboutResume } from "@/components/AboutResume";
 
 export type ActiveModal =
   | { type: "flag"; flagId: FlagSection["id"] }
@@ -14,23 +15,56 @@ interface InfoModalProps {
   modal: ActiveModal;
   onClose: () => void;
   onSelectModal: (modal: ActiveModal) => void;
-  onScrollToMountain: () => void;
 }
 
 export function InfoModal({
   modal,
   onClose,
   onSelectModal,
-  onScrollToMountain,
 }: InfoModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const isOpen = modal !== null;
+
   useEffect(() => {
-    if (!modal) return;
+    if (!isOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeRef.current();
+      if (e.key !== "Tab") return;
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex="0"]',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!dialogRef.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [modal, onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    // A checkpoint switch replaces its buttons; keep focus inside the new view.
+    dialogRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    dialogRef.current?.scrollTo({ top: 0 });
+  }, [modal]);
 
   if (!modal) return null;
 
@@ -40,6 +74,7 @@ export function InfoModal({
       ? flags.findIndex((f) => f.id === modal.flagId)
       : -1;
   const activeFlag = activeFlagIndex >= 0 ? flags[activeFlagIndex] : null;
+  const isAbout = modal.type === "about" || activeFlag?.id === "summit";
 
   const handleStepFlag = (dir: -1 | 1) => {
     if (activeFlagIndex < 0) return;
@@ -51,23 +86,43 @@ export function InfoModal({
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center sm:p-6"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
     >
       <div
-        className="relative w-full max-w-xl overflow-hidden rounded-[28px] border border-white/15 bg-[#15171c]/95 p-6 text-white shadow-2xl backdrop-blur-xl sm:p-8"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={isAbout ? "about-title" : "info-modal-title"}
+        className={isAbout
+          ? "about-dialog relative max-h-[92svh] w-full max-w-[1560px] overflow-y-auto bg-[#ebebeb] text-[#111]"
+          : "relative max-h-[90svh] w-full max-w-xl overflow-y-auto rounded-[28px] border border-white/15 bg-[#15171c]/95 p-6 text-white shadow-2xl backdrop-blur-xl sm:p-8"}
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/75 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
+          className={isAbout
+            ? "absolute right-4 top-6 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-black/40 bg-[#ebebeb] text-black hover:bg-[#ddd]"
+            : "absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/75 transition hover:border-white/25 hover:bg-white/10 hover:text-white"}
         >
           <X className="h-4 w-4" />
         </button>
 
-        {activeFlag && (
+        {isAbout && (
+          <>
+            <AboutResume inDialog />
+            <nav aria-label="Continue exploring" className="flex flex-wrap justify-end gap-3 border-t border-black/40 px-6 py-5 text-xs">
+              <button type="button" onClick={() => onSelectModal({ type: "flag", flagId: "ridge" })} className="cursor-pointer rounded-full border border-black/60 px-4 py-2 hover:bg-black/5">
+                Work & Projects <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
+              </button>
+              <button type="button" onClick={() => onSelectModal({ type: "flag", flagId: "basecamp" })} className="cursor-pointer rounded-full border border-black/60 px-4 py-2 hover:bg-black/5">
+                Get in Touch <ArrowUpRight className="ml-1 inline h-3.5 w-3.5" />
+              </button>
+            </nav>
+          </>
+        )}
+
+        {activeFlag && !isAbout && (
           <div>
             <div className="mb-4 flex items-center gap-2.5 pr-10">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c92012]/20 px-3 py-1 text-xs font-medium text-[#ff6f5c] ring-1 ring-[#e03824]/40">
@@ -76,7 +131,7 @@ export function InfoModal({
               </span>
             </div>
 
-            <h2 className="font-[family-name:var(--font-space-grotesk)] text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 id="info-modal-title" className="font-[family-name:var(--font-space-grotesk)] text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {activeFlag.title}
             </h2>
             <p className="mt-1 text-sm italic text-[#d4b62e]">
@@ -170,65 +225,6 @@ export function InfoModal({
           </div>
         )}
 
-        {modal.type === "about" && (
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium tracking-wider text-white/80">
-              <Sparkles className="h-3.5 w-3.5 text-[#d4b62e]" />
-              {PORTFOLIO_DATA.aboutModal.eyebrow}
-            </span>
-            <h2 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              {PORTFOLIO_DATA.aboutModal.title}
-            </h2>
-            <div className="mt-4 space-y-3 text-sm leading-relaxed text-white/80 sm:text-base">
-              {PORTFOLIO_DATA.aboutModal.bio.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {PORTFOLIO_DATA.aboutModal.quickStats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5"
-                >
-                  <p className="text-[11px] uppercase tracking-wider text-white/50">
-                    {stat.label}
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-white sm:text-sm">
-                    {stat.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-5">
-              {flags.map((flag) => (
-                <button
-                  key={flag.id}
-                  type="button"
-                  onClick={() =>
-                    onSelectModal({ type: "flag", flagId: flag.id })
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e03824]/40 bg-[#c92012]/15 px-3.5 py-1.5 text-xs font-medium text-[#ff8675] transition hover:bg-[#c92012]/30"
-                >
-                  <Flag className="h-3 w-3" />
-                  {flag.label}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onScrollToMountain();
-                }}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#0a0b0d] transition hover:bg-[#d4b62e]"
-              >
-                Explore Mountain
-              </button>
-            </div>
-          </div>
-        )}
-
         {modal.type === "lighten" && (
           <div>
             <div className="flex items-center gap-4">
@@ -245,7 +241,7 @@ export function InfoModal({
                   </span>
                   {PORTFOLIO_DATA.lightenCard.suffix}
                 </p>
-                <h2 className="mt-1 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white sm:text-3xl">
+                <h2 id="info-modal-title" className="mt-1 font-[family-name:var(--font-space-grotesk)] text-2xl font-bold text-white sm:text-3xl">
                   Lighten
                 </h2>
                 <p className="mt-0.5 text-sm italic text-white/75">

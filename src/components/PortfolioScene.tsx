@@ -85,17 +85,17 @@ export function PortfolioScene() {
         <div className={`hero-content${SHOW_LIVE_TYPOGRAPHY ? "" : " hero-content--hidden"}`}>
           <div className="hero-introduction">
             <p className="hero-eyebrow"><span /> DESIGNER · BUILDER · EXPLORER</p>
-            <h1>YOU FOUND<br />YESUN<span>.</span></h1>
+            <h1>{PORTFOLIO_DATA.hero.line1}<br />{PORTFOLIO_DATA.hero.line2}</h1>
             <button className="hero-read-more" type="button" onClick={() => setActiveModal({ type: "about" })}>
-              A curious mind. An upward journey. <ArrowUpRight size={16} />
+              {PORTFOLIO_DATA.hero.readMoreLabel} <ArrowUpRight size={16} />
             </button>
           </div>
 
           <button className="hero-founder" type="button" onClick={() => setActiveModal({ type: "lighten" })}>
             <img src="/assets/lighten-icon.svg" alt="" width={66} height={66} />
             <span>
-              <span className="hero-founder-label">FOUNDER OF</span>
-              <span className="hero-founder-name">LIGHTEN<span>.</span></span>
+              <span className="hero-founder-label">{PORTFOLIO_DATA.lightenCard.badge}</span>
+              <span className="hero-founder-name">{PORTFOLIO_DATA.lightenCard.brand}{PORTFOLIO_DATA.lightenCard.suffix}</span>
               <span className="hero-founder-tagline">{PORTFOLIO_DATA.lightenCard.tagline}</span>
             </span>
             <ArrowUpRight className="hero-founder-arrow" size={19} />

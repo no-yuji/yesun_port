@@ -77,7 +77,6 @@ export const ABOUT_DATA = {
 
 export const PORTFOLIO_DATA = {
   hero: {
-    eyebrow: "CS ENGINEERING STUDENT · COMMUNITY BUILDER",
     line1: "YOU FOUND",
     line2: "YESUN.",
     readMoreLabel: "read more..",

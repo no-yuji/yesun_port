@@ -4,13 +4,13 @@ Personal portfolio built from your Figma design using **Next.js (App Router)**, 
 
 ## Features
 
-- Full-viewport, responsive flat-poster hero: `public/hero-poster.jpg`, `object-fit: cover`, and 6% overscan; no sliced layers or WebGL required
+- Full-length, scrollable 1440 × 2796 mountain composition using `public/hero-poster.jpg` and the original proportional layout; no sliced layers or WebGL required
 - Optional live **YOU FOUND YESUN.** typography and interactive **Founder of Lighten** card
 - Three seamless gradient-mist layers (25s / 38s / 55s), synchronized warm sun/peak glows, and slow Ken Burns micro-drift
 - One lightweight canvas for 50–130 timestamp-driven stars, subtle cross glints, and rising dust; DPR capped at 2
 - Time-based damped pointer parallax, capped at ±10px and limited to fine pointers
 - Off-screen/hidden-tab pause, live reduced-motion support with static stars, and a manual pause button
-- Existing About, Work, Contact, and Lighten content dialogs
+- Original on-mountain flag buttons, curved scroll arrow, fixed expedition navigation, and About, Work, Contact, and Lighten dialogs
 - Centralized content configuration in [`src/data/portfolio.ts`](src/data/portfolio.ts)
 
 ## Customizing Your Content
@@ -19,7 +19,7 @@ Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to replace placeholder cop
 
 ### Poster and overlay settings
 
-The supplied [Figma artwork](https://www.figma.com/design/HGHqS5y3Gj0XoO42D3Zm76/yesun-s-portfolio?node-id=1-7) is flattened into **`public/hero-poster.jpg`**. Only the baked headline/read-more/arrow in the empty upper-left sky were cleared for the live type; the illustration is retained as one image. It covers the viewport with a centered horizontal crop and 30% vertical object position to keep the sun and summit visible on wide screens. No runtime image slicing is necessary.
+The supplied [Figma artwork](https://www.figma.com/design/HGHqS5y3Gj0XoO42D3Zm76/yesun-s-portfolio?node-id=1-7) is flattened into **`public/hero-poster.jpg`**. Only the baked headline/read-more/arrow in the empty upper-left sky were cleared for live controls; the illustration remains one image. The scene preserves its original 1440 × 2796 proportions instead of cropping into one viewport, so you can scroll from the sky through the entire mountain. Below 640px, the readable introduction/card appear above the scene as before. The flag coordinates and dialog data remain in `PORTFOLIO_DATA`; the checkpoint bar stays fixed while scrolling.
 
 - In [`PortfolioScene.tsx`](src/components/PortfolioScene.tsx), set `SHOW_LIVE_TYPOGRAPHY = false` if the headline and founder card are already baked into the poster. The accessible heading remains available to screen readers.
 - In [`atmosphere.ts`](src/lib/atmosphere.ts), `HERO_ARTWORK` defines the sun, mountain peak, and conservative dark-sky boundary as normalized source-image coordinates (0–1). Anchors and the canvas clip follow the actual cover crop and overscan at every viewport size.

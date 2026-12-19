@@ -19,6 +19,36 @@ export interface FlagSection {
   };
 }
 
+const SOCIALS = {
+  instagram: { label: "Instagram", handle: "[@yourhandle]" },
+  github: { label: "GitHub", handle: "github.com/[yourusername]" },
+  linkedin: { label: "LinkedIn", handle: "linkedin.com/in/[yourusername]" },
+};
+
+const EXPERIENCE = {
+  edusparkSupport: {
+    mark: "spark",
+    date: "[Month/Year]",
+    role: "Backup Engineer & Community Builder",
+    organization: "EduSpark",
+    description: "Built the EduSpark Discord server and provided technical support for a training program reaching 200+ students in Dornod Province.",
+  },
+  edusparkVisuals: {
+    mark: "spark",
+    date: "[Month/Year]",
+    role: "Poster & Presentation Contributor",
+    organization: "EduSpark",
+    description: "Worked on visual poster materials and presentation preparation for program events.",
+  },
+  readingApp: {
+    mark: "book",
+    date: "[Month/Year]",
+    role: "App Developer (FCS Team)",
+    organization: '"Unshih Tsag" Reading App',
+    description: "Built a reading-time app to encourage school students to read more books (2nd Place, RISE Program).",
+  },
+};
+
 /** Supplied by Yesun. Brackets intentionally mark details still to be filled in. */
 export const ABOUT_DATA = {
   greeting: "Hi, I'm Yesun",
@@ -29,11 +59,7 @@ export const ABOUT_DATA = {
     "A Mongolian Computer Science Engineering student from the small town of Kherlen soum, driven to push far beyond limits and build bold ideas past human imagination. Passionate about programming, graphics, and community-driven tech projects.",
   phone: "[+36 XX XXX XXXX]",
   email: "[your.email@example.com]",
-  socials: [
-    { label: "Instagram", handle: "[@yourhandle]" },
-    { label: "GitHub", handle: "github.com/[yourusername]" },
-    { label: "LinkedIn", handle: "linkedin.com/in/[yourusername]" },
-  ],
+  socials: Object.values(SOCIALS),
   education: [
     { date: "2026 – now", qualification: "BSc Computer Science Engineering", school: "University of Debrecen (Freshman)" },
     { date: "[Start – End Year]", qualification: "Secondary Education", school: "School No. 5, Dornod Province, Mongolia" },
@@ -42,29 +68,7 @@ export const ABOUT_DATA = {
     { award: "2nd Place", organization: 'RISE Program, FCS Team ("Unshih Tsag" Reading Time App)', date: "[Year]" },
     { award: "Top 10 Finalist", organization: "Eastern Region Olympiad in Informatics (5 Provinces, Mongolia)", date: "[Year]" },
   ],
-  experience: [
-    {
-      mark: "spark",
-      date: "[Month/Year]",
-      role: "Backup Engineer & Community Builder",
-      organization: "EduSpark",
-      description: "Built the EduSpark Discord server and provided technical support for a training program reaching 200+ students in Dornod Province.",
-    },
-    {
-      mark: "spark",
-      date: "[Month/Year]",
-      role: "Poster & Presentation Contributor",
-      organization: "EduSpark",
-      description: "Worked on visual poster materials and presentation preparation for program events.",
-    },
-    {
-      mark: "book",
-      date: "[Month/Year]",
-      role: "App Developer (FCS Team)",
-      organization: '"Unshih Tsag" Reading App',
-      description: "Built a reading-time app to encourage school students to read more books (2nd Place, RISE Program).",
-    },
-  ],
+  experience: Object.values(EXPERIENCE),
   values: "Curiosity, grit, creativity, teamwork, problem solving.",
   fields: "Software engineering, graphics programming, app development, community tech, UI/UX.",
   skills: [
@@ -108,7 +112,7 @@ export const PORTFOLIO_DATA = {
         },
         {
           title: "Community Tech",
-          detail: ABOUT_DATA.experience[0].description,
+          detail: EXPERIENCE.edusparkSupport.description,
           tag: "EduSpark",
         },
         {
@@ -138,17 +142,17 @@ export const PORTFOLIO_DATA = {
         },
         {
           title: '"Unshih Tsag" Reading App',
-          detail: ABOUT_DATA.experience[2].description,
+          detail: EXPERIENCE.readingApp.description,
           tag: "FCS Team",
         },
         {
           title: "EduSpark · Technical Support",
-          detail: ABOUT_DATA.experience[0].description,
+          detail: EXPERIENCE.edusparkSupport.description,
           tag: "Community",
         },
         {
           title: "EduSpark · Posters & Presentations",
-          detail: ABOUT_DATA.experience[1].description,
+          detail: EXPERIENCE.edusparkVisuals.description,
           tag: "Visuals",
         },
       ],
@@ -176,12 +180,12 @@ export const PORTFOLIO_DATA = {
         },
         {
           title: "GitHub",
-          detail: ABOUT_DATA.socials[1].handle,
+          detail: SOCIALS.github.handle,
           tag: "[Placeholder]",
         },
         {
           title: "Instagram / LinkedIn",
-          detail: `${ABOUT_DATA.socials[0].handle} · ${ABOUT_DATA.socials[2].handle}`,
+          detail: `${SOCIALS.instagram.handle} · ${SOCIALS.linkedin.handle}`,
           tag: "[Placeholder]",
         },
       ],

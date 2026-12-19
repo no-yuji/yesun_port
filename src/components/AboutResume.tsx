@@ -49,18 +49,12 @@ export function AboutResume({ inDialog = false }: { inDialog?: boolean }) {
               <p>{ABOUT_DATA.email}</p>
             </div>
             <div className={styles.socials}>
-              <div>
-                <h3>{ABOUT_DATA.socials[0].label}</h3>
-                <p>{ABOUT_DATA.socials[0].handle}</p>
-              </div>
-              <div className={styles.socialStack}>
-                {ABOUT_DATA.socials.slice(1).map((social) => (
-                  <div key={social.label}>
-                    <h3>{social.label}</h3>
-                    <p>{social.handle}</p>
-                  </div>
-                ))}
-              </div>
+              {ABOUT_DATA.socials.map((social) => (
+                <div key={social.label}>
+                  <h3>{social.label}</h3>
+                  <p>{social.handle}</p>
+                </div>
+              ))}
             </div>
           </section>
 

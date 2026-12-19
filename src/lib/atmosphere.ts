@@ -188,8 +188,11 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
   const movePointer = (event: PointerEvent) => {
     if (!finePointer.matches || reducedMotion.matches || manuallyPaused || document.hidden || !visible) return;
     const bounds = hero.getBoundingClientRect();
-    pointerX = Math.max(-10, Math.min(10, ((event.clientX - bounds.left) / width - 0.5) * -20));
-    pointerY = Math.max(-10, Math.min(10, ((event.clientY - bounds.top) / height - 0.5) * -20));
+    // Keep within the 3% per-edge overscan even in a narrow fine-pointer window.
+    const limitX = Math.min(10, width * 0.024);
+    const limitY = Math.min(10, height * 0.024);
+    pointerX = Math.max(-limitX, Math.min(limitX, ((event.clientX - bounds.left) / width - 0.5) * -2 * limitX));
+    pointerY = Math.max(-limitY, Math.min(limitY, ((event.clientY - bounds.top) / height - 0.5) * -2 * limitY));
   };
   const resetPointer = () => { pointerX = pointerY = 0; };
   const observer = new IntersectionObserver(([entry]) => {

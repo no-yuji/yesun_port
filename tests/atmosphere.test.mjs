@@ -161,3 +161,15 @@ test("twinkle depends on timestamps, not refresh rate, and parallax stays within
   };
   assert.deepEqual(sample(60), sample(144));
 });
+
+test("narrow fine-pointer windows reserve overscan for micro-drift as well as parallax", () => {
+  const env = fixture({ width: 320, height: 568 });
+  const stop = env.start();
+  env.intersect(true);
+  env.hero.emit("pointermove", { clientX: 99999, clientY: 99999 });
+  for (let time = 1000; time <= 6000; time += 16) env.tick(time);
+  const [x, y] = env.world.style.transform.match(/-?\d+\.\d+/g).map(Number);
+  assert.ok(Math.abs(x) + 320 * 0.0025 < 320 * 0.03);
+  assert.ok(Math.abs(y) + 568 * 0.002 < 568 * 0.03);
+  stop();
+});

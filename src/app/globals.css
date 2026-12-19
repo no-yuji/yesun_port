@@ -146,10 +146,19 @@
 }
 
 @media (max-height: 560px) and (min-width: 641px) {
-  .hero-content { padding: 20px 0; gap: 18px; flex-direction: row; align-items: center; justify-content: space-between; }
-  .hero-introduction h1 { font-size: 64px; }
+  .poster-hero { padding: 18px 28px; }
+  .hero-content { padding: 14px 0; gap: 18px; flex-direction: row; align-items: center; justify-content: space-between; }
+  .hero-introduction h1 { font-size: 56px; }
   .hero-eyebrow { margin-bottom: 12px; }
   .hero-read-more { margin-top: 10px; }
+}
+
+@media (max-height: 700px) and (max-width: 640px) {
+  .hero-content { padding: 5svh 0; gap: 18px; justify-content: center; }
+  .hero-eyebrow { margin-bottom: 12px; }
+  .hero-read-more { margin-top: 8px; min-height: 36px; }
+  .hero-founder { padding: 10px; }
+  .hero-footer > p { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

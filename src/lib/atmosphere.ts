@@ -52,6 +52,7 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
   let artworkHeight = 0;
   let imageLeft = 0;
   let imageTop = 0;
+  let manuallyPaused = paused;
 
   const draw = (now: number, still = false) => {
     ctx.clearRect(0, 0, width, height);
@@ -118,7 +119,7 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
   };
 
   const syncPlayback = () => {
-    const running = visible && !document.hidden && !reducedMotion.matches && !paused;
+    const running = visible && !document.hidden && !reducedMotion.matches && !manuallyPaused;
     hero.dataset.motion = running ? "running" : "paused";
     if (running && !frame) {
       previousTime = 0;
@@ -131,7 +132,7 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
         pointerX = pointerY = offsetX = offsetY = 0;
         world.style.transform = "translate3d(0, 0, 0)";
       }
-      if (visible && !document.hidden) draw(performance.now(), true);
+      if (visible && !document.hidden && reducedMotion.matches) draw(performance.now(), true);
     }
   };
 
@@ -178,11 +179,11 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
         warm: random() < 0.24, hero: heroStar,
       });
     }
-    draw(performance.now(), reducedMotion.matches || paused);
+    draw(performance.now(), reducedMotion.matches || manuallyPaused);
   };
 
   const movePointer = (event: PointerEvent) => {
-    if (!finePointer.matches || reducedMotion.matches || paused || document.hidden || !visible) return;
+    if (!finePointer.matches || reducedMotion.matches || manuallyPaused || document.hidden || !visible) return;
     const bounds = hero.getBoundingClientRect();
     pointerX = Math.max(-10, Math.min(10, ((event.clientX - bounds.left) / width - 0.5) * -20));
     pointerY = Math.max(-10, Math.min(10, ((event.clientY - bounds.top) / height - 0.5) * -20));
@@ -205,7 +206,7 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
   resize();
   syncPlayback();
 
-  return () => {
+  const stop = () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
     resizeObserver.disconnect();
@@ -218,4 +219,9 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
     hero.dataset.motion = "paused";
     world.style.transform = "translate3d(0, 0, 0)";
   };
+  stop.setPaused = (value: boolean) => {
+    manuallyPaused = value;
+    syncPlayback();
+  };
+  return stop;
 }

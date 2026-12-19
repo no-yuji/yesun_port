@@ -15,6 +15,7 @@ export function PortfolioScene() {
   const posterRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const checkpointRef = useRef<HTMLButtonElement>(null);
+  const atmosphereRef = useRef<ReturnType<typeof startAtmosphere>>(undefined);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [paused, setPaused] = useState(false);
 
@@ -24,7 +25,13 @@ export function PortfolioScene() {
     const poster = posterRef.current;
     const canvas = canvasRef.current;
     if (!hero || !world || !poster || !canvas) return;
-    return startAtmosphere({ hero, world, poster, canvas, paused });
+    const stop = startAtmosphere({ hero, world, poster, canvas, paused: false });
+    atmosphereRef.current = stop;
+    return () => { stop?.(); atmosphereRef.current = undefined; };
+  }, []);
+
+  useEffect(() => {
+    atmosphereRef.current?.setPaused(paused);
   }, [paused]);
 
   return (

@@ -125,6 +125,27 @@ test("draws static reduced-motion stars, reacts to preference changes, and honor
   stopPaused();
 });
 
+test("manual pause preserves the current canvas and parallax without rebuilding the engine", () => {
+  const env = fixture();
+  const stop = env.start();
+  env.intersect(true);
+  env.hero.emit("pointermove", { clientX: 0, clientY: 0 });
+  env.tick(1000);
+  env.tick(1100);
+  const frozenTransform = env.world.style.transform;
+  const frozenDraws = env.starDraws;
+  const clears = env.clears;
+  stop.setPaused(true);
+  assert.equal(env.frames.size, 0);
+  assert.equal(env.world.style.transform, frozenTransform);
+  assert.deepEqual(env.starDraws, frozenDraws);
+  assert.equal(env.clears, clears);
+  assert.equal(env.observers.length, 2);
+  stop.setPaused(false);
+  assert.equal(env.frames.size, 1);
+  stop();
+});
+
 test("twinkle depends on timestamps, not refresh rate, and parallax stays within ±10px", () => {
   const sample = (hz) => {
     const env = fixture();

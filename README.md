@@ -19,7 +19,7 @@ Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to replace placeholder cop
 
 ### Poster and overlay settings
 
-Place the supplied flat artwork at **`public/hero-poster.jpg`**. The image is centered and cropped to cover the viewport, so keep important artwork near its center. No image slicing is necessary.
+The supplied [Figma artwork](https://www.figma.com/design/HGHqS5y3Gj0XoO42D3Zm76/yesun-s-portfolio?node-id=1-7) is flattened into **`public/hero-poster.jpg`**. Only the baked headline/read-more/arrow in the empty upper-left sky were cleared for the live type; the illustration is retained as one image. It covers the viewport with a centered horizontal crop and 30% vertical object position to keep the sun and summit visible on wide screens. No runtime image slicing is necessary.
 
 - In [`PortfolioScene.tsx`](src/components/PortfolioScene.tsx), set `SHOW_LIVE_TYPOGRAPHY = false` if the headline and founder card are already baked into the poster. The accessible heading remains available to screen readers.
 - In [`atmosphere.ts`](src/lib/atmosphere.ts), `HERO_ARTWORK` defines the sun, mountain peak, and conservative dark-sky boundary as normalized source-image coordinates (0–1). Anchors and the canvas clip follow the actual cover crop and overscan at every viewport size.

@@ -1,9 +1,10 @@
 /** Normalized poster coordinates; adjust these when replacing hero-poster.jpg. */
 export const HERO_ARTWORK = {
-  sun: { x: 0.72, y: 0.30 },
-  peak: { x: 0.62, y: 0.59 },
+  sun: { x: 0.687, y: 0.409 },
+  peak: { x: 0.738, y: 0.396 },
+  objectPositionY: 0.30,
   // Conservative dark-sky boundary. Canvas never paints onto the mountain/clouds.
-  skyLine: [[0, 0.46], [0.35, 0.45], [0.62, 0.40], [0.82, 0.45], [1, 0.46]],
+  skyLine: [[0, 0.37], [0.10, 0.36], [0.20, 0.35], [0.26, 0.31], [0.32, 0.24], [0.40, 0.23], [0.48, 0.24], [0.50, 0.18], [0.58, 0.15], [0.62, 0.10], [0.67, 0.065], [0.74, 0.04], [0.80, 0.035], [0.86, 0.06], [0.94, 0.11], [1, 0.18]],
 };
 
 type AtmosphereOptions = {
@@ -150,7 +151,9 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
       artworkWidth = imageWidth * cover;
       artworkHeight = imageHeight * cover;
       imageLeft = (width - artworkWidth) / 2;
-      imageTop = (height - artworkHeight) / 2;
+      // object-position is applied before the image's centered 1.06 transform.
+      const coverHeight = artworkHeight / 1.06;
+      imageTop = ((height - coverHeight) * HERO_ARTWORK.objectPositionY - height / 2) * 1.06 + height / 2;
       for (const [name, point] of [["sun", HERO_ARTWORK.sun], ["peak", HERO_ARTWORK.peak]] as const) {
         world.style.setProperty(`--${name}-x`, `${imageLeft + point.x * artworkWidth}px`);
         world.style.setProperty(`--${name}-y`, `${imageTop + point.y * artworkHeight}px`);

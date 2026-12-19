@@ -18,6 +18,15 @@ export function PortfolioScene() {
   const atmosphereRef = useRef<ReturnType<typeof startAtmosphere>>(undefined);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -63,12 +72,13 @@ export function PortfolioScene() {
           <button
             type="button"
             className="hero-motion-toggle"
-            aria-label={paused ? "Resume atmospheric animation" : "Pause atmospheric animation"}
+            aria-label={reducedMotion ? "Animation disabled by your reduced-motion preference" : paused ? "Resume atmospheric animation" : "Pause atmospheric animation"}
             aria-pressed={paused}
+            disabled={reducedMotion}
             onClick={() => setPaused((value) => !value)}
           >
-            {paused ? <Play size={13} /> : <Pause size={13} />}
-            <span>{paused ? "Resume motion" : "Pause motion"}</span>
+            {paused && !reducedMotion ? <Play size={13} /> : <Pause size={13} />}
+            <span>{reducedMotion ? "Reduced motion" : paused ? "Resume motion" : "Pause motion"}</span>
           </button>
         </header>
 

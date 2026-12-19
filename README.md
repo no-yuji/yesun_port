@@ -4,20 +4,26 @@ Personal portfolio built from your Figma design using **Next.js (App Router)**, 
 
 ## Features
 
-- Faithful layered implementation of the Figma night-sky, cloud, red full moon, and Mount Everest scene
-- Interactive **Info** flags planted along Everest (`01 · Summit · About`, `02 · Ridge · Work`, `03 · Base · Contact`)
-- Interactive **read more..** story modal and **Founder of Lighten** spotlight card
-- **Anti-gravity animation engine** ([`src/lib/antiGravity.ts`](src/lib/antiGravity.ts)), one `requestAnimationFrame` loop:
-  - **WebGL cloud shader**: the cumulus bank is warped live on the GPU. Billows boil upward, cloud masses lift and sink on their own, the pointer stirs a vortex, and a click sends out a shockwave ring that throws the clouds up
-  - **Floating little clouds**: mist ribbons and small clouds hover on spring and buoyancy physics. They tilt with momentum, get pushed by the pointer, and lag upward when you scroll
-  - **Vapor and ice motes**: canvas particles that fall *upwards*, swirling around the cursor and bursting on click
-  - Falls back to the static illustration without WebGL or with `prefers-reduced-motion`
-- Scroll parallax on the cloud bank and moon, plus twinkling stars
+- Full-viewport, responsive flat-poster hero: `public/hero-poster.jpg`, `object-fit: cover`, and 6% overscan; no sliced layers or WebGL required
+- Optional live **YOU FOUND YESUN.** typography and interactive **Founder of Lighten** card
+- Three seamless gradient-mist layers (25s / 38s / 55s), synchronized warm sun/peak glows, and slow Ken Burns micro-drift
+- One lightweight canvas for 50–130 timestamp-driven stars, subtle cross glints, and rising dust; DPR capped at 2
+- Time-based damped pointer parallax, capped at ±10px and limited to fine pointers
+- Off-screen/hidden-tab pause, live reduced-motion support with static stars, and a manual pause button
+- Existing About, Work, Contact, and Lighten content dialogs
 - Centralized content configuration in [`src/data/portfolio.ts`](src/data/portfolio.ts)
 
 ## Customizing Your Content
 
 Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to replace placeholder copy, project details, Lighten links, and social/contact handles (`hello@yesun.dev`, GitHub, X, etc.). All static illustrations live in `public/assets/`.
+
+### Poster and overlay settings
+
+The supplied [Figma artwork](https://www.figma.com/design/HGHqS5y3Gj0XoO42D3Zm76/yesun-s-portfolio?node-id=1-7) is flattened into **`public/hero-poster.jpg`**. Only the baked headline/read-more/arrow in the empty upper-left sky were cleared for the live type; the illustration is retained as one image. It covers the viewport with a centered horizontal crop and 30% vertical object position to keep the sun and summit visible on wide screens. No runtime image slicing is necessary.
+
+- In [`PortfolioScene.tsx`](src/components/PortfolioScene.tsx), set `SHOW_LIVE_TYPOGRAPHY = false` if the headline and founder card are already baked into the poster. The accessible heading remains available to screen readers.
+- In [`atmosphere.ts`](src/lib/atmosphere.ts), `HERO_ARTWORK` defines the sun, mountain peak, and conservative dark-sky boundary as normalized source-image coordinates (0–1). Anchors and the canvas clip follow the actual cover crop and overscan at every viewport size.
+- The mist uses repeating soft radial gradients with a one-tile transform loop, not animated blur filters. Star glow sprites are rasterized once and reused without per-frame `shadowBlur`.
 
 ## Local Development
 
@@ -37,6 +43,14 @@ npm run build
 
 # Preview the production build locally
 npm run start
+```
+
+```bash
+# Animation lifecycle, DPR, reduced motion, refresh-rate, and parallax regression checks
+npm test
+
+# TypeScript without touching generated build-info files
+npm run typecheck
 ```
 
 ## Deploying to Vercel

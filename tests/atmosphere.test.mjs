@@ -63,7 +63,7 @@ function fixture({ reduced = false, dpr = 3, width = 1440, height = 900 } = {}) 
 }
 
 test("caps DPR, sizes in CSS pixels, and confines star population to 50–130", () => {
-  for (const [width, height, expected] of [[320, 568, 50], [1440, 900, 108], [3840, 2160, 130]]) {
+  for (const [width, height, expected] of [[320, 568, 50], [1440, 900, 108], [1920, 900, 130]]) {
     const env = fixture({ width, height });
     const stop = env.start();
     assert.equal(env.canvas.width, width * 2);
@@ -71,6 +71,21 @@ test("caps DPR, sizes in CSS pixels, and confines star population to 50–130", 
     assert.deepEqual(env.transforms.at(-1), [2, 0, 0, 2, 0, 0]);
     assert.equal(env.starDraws.length, expected);
     assert.ok(env.starDraws.every(([, , y]) => y < height * 0.7));
+    stop();
+  }
+});
+
+test("bounds canvas allocation on the full-height high-DPR mountain scene", () => {
+  for (const width of [1920, 2560, 3840]) {
+    const height = Math.round(width * 2796 / 1440);
+    const env = fixture({ width, height, dpr: 3 });
+    const stop = env.start();
+    assert.ok(env.canvas.width * env.canvas.height <= 8_000_000);
+    const density = env.transforms.at(-1)[0];
+    assert.ok(density > 0 && density <= 2);
+    assert.equal(env.canvas.width, Math.floor(width * density));
+    assert.equal(env.canvas.height, Math.floor(height * density));
+    assert.ok(env.starDraws.length >= 50 && env.starDraws.length <= 130);
     stop();
   }
 });

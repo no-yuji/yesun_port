@@ -140,9 +140,11 @@ export function startAtmosphere({ hero, world, poster, canvas, paused }: Atmosph
   const resize = () => {
     width = hero.clientWidth;
     height = hero.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    // A full-height artboard can exceed canvas area limits even with DPR <= 2.
+    // Keep CSS geometry unchanged and bound backing-store allocation to 8 MP.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(8_000_000 / Math.max(1, width * height)));
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const imageWidth = poster.naturalWidth;
     const imageHeight = poster.naturalHeight;

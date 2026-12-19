@@ -4,9 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { Flag } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { ActiveModal, InfoModal } from "@/components/InfoModal";
+import {
+  DESIGN_HEIGHT,
+  DESIGN_WIDTH,
+  FloatingBodyOptions,
+  startAntiGravity,
+} from "@/lib/antiGravity";
 
-const DESIGN_WIDTH = 1440;
-const DESIGN_HEIGHT = 2796;
+/** Little clouds & mist ribbons that get anti-gravity spring physics. */
+const FLOATING_BODIES: Record<string, FloatingBodyOptions> = {
+  mistDistant: { cx: 743, cy: 1338, halfW: 273, mass: 1.1, lift: 16, drift: 22, parallax: 0.6 },
+  mistLeft: { cx: 350, cy: 1400, halfW: 225, mass: 0.8, lift: 12, drift: 26, parallax: 0.8 },
+  mistMiddle: { cx: 643, cy: 1528, halfW: 170, mass: 0.7, lift: 14, drift: 20, parallax: 0.9 },
+  cloudFoothills: { cx: 692, cy: 1465, halfW: 290, mass: 1.6, lift: 20, drift: 18, parallax: 0.5 },
+  cloudValley: { cx: 1398, cy: 1856, halfW: 445, mass: 2.2, lift: 22, drift: 16, parallax: 0.4 },
+};
 
 const TWINKLE_STARS = [
   { x: 185, y: 84, size: 10, delay: "0s", duration: "4.2s" },
@@ -23,9 +35,20 @@ const TWINKLE_STARS = [
 
 export function PortfolioScene() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const cloudCanvasRef = useRef<HTMLCanvasElement>(null);
+  const cloudFallbackRef = useRef<HTMLDivElement>(null);
+  const vaporCanvasRef = useRef<HTMLCanvasElement>(null);
+  const moonRef = useRef<HTMLDivElement>(null);
+  const bodyRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const scaleRef = useRef<number>(1);
   const [scale, setScale] = useState<number>(1);
-  const [scrollY, setScrollY] = useState<number>(0);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+
+  scaleRef.current = scale;
+  const bindBody = (key: keyof typeof FLOATING_BODIES) => (el: HTMLDivElement | null) => {
+    bodyRefs.current[key] = el;
+  };
 
   useEffect(() => {
     const updateScale = () => {
@@ -43,28 +66,30 @@ export function PortfolioScene() {
     };
   }, []);
 
+  // Anti-gravity engine: WebGL cloud warp + floating ribbons + vapor particles
   useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        setScrollY(window.scrollY || 0);
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-    };
+    const stage = stageRef.current;
+    if (!stage) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
+    return startAntiGravity({
+      stage,
+      getScale: () => scaleRef.current,
+      cloudCanvas: cloudCanvasRef.current,
+      cloudFallback: cloudFallbackRef.current,
+      vaporCanvas: vaporCanvasRef.current,
+      moon: moonRef.current,
+      bodies: Object.entries(FLOATING_BODIES).map(([key, opts]) => ({
+        el: bodyRefs.current[key] ?? null,
+        opts,
+      })),
+    });
   }, []);
 
   const scrollToMountain = () => {
     const targetY = Math.round(920 * scale);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
-
-  const cloudParallax = Math.min(scrollY * 0.045, 70);
-  const moonParallax = Math.min(scrollY * 0.075, 110);
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0a0b0d]">
@@ -126,6 +151,7 @@ export function PortfolioScene() {
         }}
       >
         <div
+          ref={stageRef}
           className="relative origin-top-left bg-[#0a0b0d]"
           style={{
             width: `${DESIGN_WIDTH}px`,
@@ -184,12 +210,10 @@ export function PortfolioScene() {
             ))}
           </div>
 
-          {/* Cloud Illustration (1:8 .. 4:3002) */}
+          {/* Cloud Illustration (1:8 .. 4:3002) – static fallback, hidden once WebGL takes over */}
           <div
-            className="pointer-events-none absolute left-0 top-0 h-[2796px] w-[1440px] will-change-transform"
-            style={{
-              transform: `translate3d(0, ${cloudParallax}px, 0)`,
-            }}
+            ref={cloudFallbackRef}
+            className="pointer-events-none absolute left-0 top-0 h-[2796px] w-[1440px]"
             aria-hidden="true"
           >
             <img
@@ -201,9 +225,17 @@ export function PortfolioScene() {
             />
           </div>
 
+          {/* Anti-gravity cloud bank (WebGL): the same illustration, warped live */}
+          <canvas
+            ref={cloudCanvasRef}
+            className="pointer-events-none absolute left-0 top-0 block w-[1440px] opacity-0 transition-opacity duration-700 will-change-transform"
+            aria-hidden="true"
+          />
+
           {/* Mist • distant cream ribbon (24:47) */}
           <div
-            className="animate-mist-drift pointer-events-none absolute left-[470px] top-[1308px] h-[60px] w-[546px]"
+            ref={bindBody("mistDistant")}
+            className="pointer-events-none absolute left-[470px] top-[1308px] h-[60px] w-[546px] will-change-transform"
             aria-hidden="true"
           >
             <img
@@ -215,12 +247,10 @@ export function PortfolioScene() {
             />
           </div>
 
-          {/* Full moon • Vector (18:2) */}
+          {/* Full moon • Vector (18:2) – rising just behind the summit */}
           <div
-            className="pointer-events-none absolute left-[839px] top-[1295px] h-[300px] w-[300px] overflow-hidden rounded-[150px] opacity-85 will-change-transform"
-            style={{
-              transform: `translate3d(0, ${moonParallax}px, 0)`,
-            }}
+            ref={moonRef}
+            className="pointer-events-none absolute left-[839px] top-[995px] h-[300px] w-[300px] overflow-hidden rounded-[150px] opacity-85 will-change-transform"
             aria-hidden="true"
           >
             <img
@@ -234,7 +264,7 @@ export function PortfolioScene() {
 
           {/* Moonlight • cloud reflection (19:4) */}
           <div
-            className="pointer-events-none absolute left-[-817px] top-[737px] h-[2269.92px] w-[1440px] mix-blend-screen"
+            className="pointer-events-none absolute left-0 top-[265.84px] h-[2269.92px] w-[1440px] mix-blend-screen"
             style={{
               maskImage: "url('/assets/moonlight-mask.svg')",
               WebkitMaskImage: "url('/assets/moonlight-mask.svg')",
@@ -245,12 +275,12 @@ export function PortfolioScene() {
             }}
             aria-hidden="true"
           >
-            <img
-              src="/assets/moonlight-halo.png"
-              alt=""
-              width={570}
-              height={570}
-              className="absolute left-[1048px] top-[23.66px] block h-[570px] w-[570px]"
+            <div
+              className="absolute left-[704px] top-[589px] block h-[570px] w-[570px] rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 50%, rgba(255,214,176,0.42) 0%, rgba(232,170,140,0.22) 28%, rgba(120,110,120,0.08) 55%, rgba(0,0,0,0) 72%)",
+              }}
             />
           </div>
 
@@ -268,9 +298,17 @@ export function PortfolioScene() {
             />
           </div>
 
+          {/* Anti-gravity vapor & ice motes (2D canvas) */}
+          <canvas
+            ref={vaporCanvasRef}
+            className="pointer-events-none absolute left-0 top-0 block w-[1440px] will-change-transform"
+            aria-hidden="true"
+          />
+
           {/* Mist • left ridge ribbon (24:91) */}
           <div
-            className="animate-mist-drift-reverse pointer-events-none absolute left-[125px] top-[1388px] h-[25px] w-[450px]"
+            ref={bindBody("mistLeft")}
+            className="will-change-transform pointer-events-none absolute left-[125px] top-[1388px] h-[25px] w-[450px]"
             aria-hidden="true"
           >
             <img
@@ -284,7 +322,8 @@ export function PortfolioScene() {
 
           {/* Mist • middle pale-gray ribbon (24:135) */}
           <div
-            className="animate-mist-drift pointer-events-none absolute left-[473px] top-[1517px] h-[23px] w-[340px]"
+            ref={bindBody("mistMiddle")}
+            className="will-change-transform pointer-events-none absolute left-[473px] top-[1517px] h-[23px] w-[340px]"
             aria-hidden="true"
           >
             <img
@@ -298,7 +337,8 @@ export function PortfolioScene() {
 
           {/* Drifting cloud · left foothills (17:4965) */}
           <div
-            className="animate-mist-drift-reverse pointer-events-none absolute left-[363.11px] top-[1357.22px] h-[215.22px] w-[657.63px] opacity-90"
+            ref={bindBody("cloudFoothills")}
+            className="will-change-transform pointer-events-none absolute left-[363.11px] top-[1357.22px] h-[215.22px] w-[657.63px] opacity-90"
             aria-hidden="true"
           >
             <div className="absolute inset-[35.19%_6%_31.36%_6.18%]">
@@ -314,7 +354,8 @@ export function PortfolioScene() {
 
           {/* Drifting cloud · sunlit valley (17:3) */}
           <div
-            className="animate-mist-drift pointer-events-none absolute left-[891.97px] top-[1690.63px] h-[331.11px] w-[1011.74px]"
+            ref={bindBody("cloudValley")}
+            className="will-change-transform pointer-events-none absolute left-[891.97px] top-[1690.63px] h-[331.11px] w-[1011.74px]"
             aria-hidden="true"
           >
             <div className="absolute inset-[35.19%_6%_31.36%_6.18%]">

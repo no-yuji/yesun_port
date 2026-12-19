@@ -7,7 +7,12 @@ Personal portfolio built from your Figma design using **Next.js (App Router)**, 
 - Faithful layered implementation of the Figma night-sky, cloud, red full moon, and Mount Everest scene
 - Interactive **Info** flags planted along Everest (`01 · Summit · About`, `02 · Ridge · Work`, `03 · Base · Contact`)
 - Interactive **read more..** story modal and **Founder of Lighten** spotlight card
-- Subtle scroll parallax on sky/cloud/moon layers, drifting mist ribbons, twinkling stars, and reduced-motion support
+- **Anti-gravity animation engine** ([`src/lib/antiGravity.ts`](src/lib/antiGravity.ts)), one `requestAnimationFrame` loop:
+  - **WebGL cloud shader**: the cumulus bank is warped live on the GPU. Billows boil upward, cloud masses lift and sink on their own, the pointer stirs a vortex, and a click sends out a shockwave ring that throws the clouds up
+  - **Floating little clouds**: mist ribbons and small clouds hover on spring and buoyancy physics. They tilt with momentum, get pushed by the pointer, and lag upward when you scroll
+  - **Vapor and ice motes**: canvas particles that fall *upwards*, swirling around the cursor and bursting on click
+  - Falls back to the static illustration without WebGL or with `prefers-reduced-motion`
+- Scroll parallax on the cloud bank and moon, plus twinkling stars
 - Centralized content configuration in [`src/data/portfolio.ts`](src/data/portfolio.ts)
 
 ## Customizing Your Content

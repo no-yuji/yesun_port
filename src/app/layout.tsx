@@ -20,7 +20,7 @@ const workSans = Work_Sans({
 export const metadata: Metadata = {
   title: "Yesun — Portfolio",
   description:
-    "You found Yesun. Founder of Lighten — Enlighten mind, lighten eyes.",
+    "Yesun — Mongolian Computer Science Engineering student in Debrecen, Hungary. App development, graphics programming, and community-driven tech.",
 };
 
 export default function RootLayout({

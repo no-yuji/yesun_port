@@ -19,14 +19,65 @@ export interface FlagSection {
   };
 }
 
-export interface SocialLink {
-  label: string;
-  href: string;
-  handle: string;
-}
+/** Supplied by Yesun. Brackets intentionally mark details still to be filled in. */
+export const ABOUT_DATA = {
+  greeting: "Hi, I'm Yesun",
+  portrait: "[INSERT PORTRAIT PHOTO]",
+  age: "18 Years old",
+  location: "Based in Debrecen, Hungary",
+  introduction:
+    "A Mongolian Computer Science Engineering student from the small town of Kherlen soum, driven to push far beyond limits and build bold ideas past human imagination. Passionate about programming, graphics, and community-driven tech projects.",
+  phone: "[+36 XX XXX XXXX]",
+  email: "[your.email@example.com]",
+  socials: [
+    { label: "Instagram", handle: "[@yourhandle]" },
+    { label: "GitHub", handle: "github.com/[yourusername]" },
+    { label: "LinkedIn", handle: "linkedin.com/in/[yourusername]" },
+  ],
+  education: [
+    { date: "2026 – now", qualification: "BSc Computer Science Engineering", school: "University of Debrecen (Freshman)" },
+    { date: "[Start – End Year]", qualification: "Secondary Education", school: "School No. 5, Dornod Province, Mongolia" },
+  ],
+  achievements: [
+    { award: "2nd Place", organization: 'RISE Program, FCS Team ("Unshih Tsag" Reading Time App)', date: "[Year]" },
+    { award: "Top 10 Finalist", organization: "Eastern Region Olympiad in Informatics (5 Provinces, Mongolia)", date: "[Year]" },
+  ],
+  experience: [
+    {
+      mark: "spark",
+      date: "[Month/Year]",
+      role: "Backup Engineer & Community Builder",
+      organization: "EduSpark",
+      description: "Built the EduSpark Discord server and provided technical support for a training program reaching 200+ students in Dornod Province.",
+    },
+    {
+      mark: "spark",
+      date: "[Month/Year]",
+      role: "Poster & Presentation Contributor",
+      organization: "EduSpark",
+      description: "Worked on visual poster materials and presentation preparation for program events.",
+    },
+    {
+      mark: "book",
+      date: "[Month/Year]",
+      role: "App Developer (FCS Team)",
+      organization: '"Unshih Tsag" Reading App',
+      description: "Built a reading-time app to encourage school students to read more books (2nd Place, RISE Program).",
+    },
+  ],
+  values: "Curiosity, grit, creativity, teamwork, problem solving.",
+  fields: "Software engineering, graphics programming, app development, community tech, UI/UX.",
+  skills: [
+    { abbreviation: "C++", name: "C++" },
+    { abbreviation: "C", name: "C" },
+    { abbreviation: "GL", name: "OpenGL" },
+    { abbreviation: "Py", name: "Python" },
+  ],
+};
 
 export const PORTFOLIO_DATA = {
   hero: {
+    eyebrow: "CS ENGINEERING STUDENT · COMMUNITY BUILDER",
     line1: "YOU FOUND",
     line2: "YESUN.",
     readMoreLabel: "read more..",
@@ -41,47 +92,30 @@ export const PORTFOLIO_DATA = {
     ctaLabel: "Explore Lighten",
     ctaHref: "#lighten",
   },
-  aboutModal: {
-    eyebrow: "THE CLIMB",
-    title: "Builder, designer, and founder of Lighten.",
-    bio: [
-      "Welcome to my corner of the night sky. I design and engineer products that blend visual storytelling with sharp, intuitive software.",
-      "Follow the trail down the mountain or click any of the three red expedition flags planted along the ridge to explore my work, philosophy, and ways to connect.",
-    ],
-    quickStats: [
-      { label: "Focus", value: "Design & Product Engineering" },
-      { label: "Venture", value: "Founder of Lighten" },
-      { label: "Status", value: "Building & Open to Collabs" },
-    ],
-  },
   flags: [
     {
       id: "summit",
       number: "01",
       label: "Summit · About",
       elevation: "8,848m · Summit",
-      title: "Vision & Story",
-      subtitle: "Enlighten mind, lighten eyes.",
-      description:
-        "I believe great software feels like reaching a clear ridge above the clouds — calm, deliberate, and unmistakable. My work bridges visual direction, interactive front-end craft, and product strategy.",
+      title: "About Yesun",
+      subtitle: "From Kherlen soum to Debrecen.",
+      description: ABOUT_DATA.introduction,
       highlights: [
         {
-          title: "Design-First Engineering",
-          detail:
-            "Translating atmospheric, story-driven concepts from Figma into fast, accessible production interfaces.",
-          tag: "Craft",
+          title: "Computer Science Engineering",
+          detail: "BSc student at the University of Debrecen (Freshman), 2026 – now.",
+          tag: "Education",
         },
         {
-          title: "Systems & Motion",
-          detail:
-            "Building layered visual worlds with purposeful parallax, micro-interactions, and clean architecture.",
-          tag: "Interactive",
+          title: "Community Tech",
+          detail: ABOUT_DATA.experience[0].description,
+          tag: "EduSpark",
         },
         {
-          title: "Clarity Over Noise",
-          detail:
-            "Stripping away clutter so the essential signal shines through — in typography, UX, and code.",
-          tag: "Ethos",
+          title: "Curiosity & Grit",
+          detail: ABOUT_DATA.values,
+          tag: "Values",
         },
       ],
       position: { x: 1103, y: 1026 },
@@ -92,9 +126,9 @@ export const PORTFOLIO_DATA = {
       label: "Ridge · Work",
       elevation: "7,200m · East Ridge",
       title: "Lighten & Selected Work",
-      subtitle: "Products & experiments built from the ground up.",
+      subtitle: "App development, community tech, and visual contributions.",
       description:
-        "From founding Lighten to shipping interactive web experiences, here are a few milestones along the climb. Replace these placeholders with your live case studies in src/data/portfolio.ts.",
+        "My experience includes the FCS Team’s reading-time app and technical and visual contributions to EduSpark in Dornod Province, Mongolia.",
       highlights: [
         {
           title: "Lighten",
@@ -104,16 +138,19 @@ export const PORTFOLIO_DATA = {
           href: "https://github.com",
         },
         {
-          title: "Interactive Web Systems",
-          detail:
-            "Custom Next.js & TypeScript builds pairing editorial typography with GPU-smooth vector & canvas scenes.",
-          tag: "Next.js · TypeScript",
+          title: '"Unshih Tsag" Reading App',
+          detail: ABOUT_DATA.experience[2].description,
+          tag: "FCS Team",
         },
         {
-          title: "Visual Direction & UI Kits",
-          detail:
-            "End-to-end brand identity, Figma component libraries, and production React implementations.",
-          tag: "Figma · Design Systems",
+          title: "EduSpark · Technical Support",
+          detail: ABOUT_DATA.experience[0].description,
+          tag: "Community",
+        },
+        {
+          title: "EduSpark · Posters & Presentations",
+          detail: ABOUT_DATA.experience[1].description,
+          tag: "Visuals",
         },
       ],
       position: { x: 1201, y: 1345 },
@@ -123,36 +160,33 @@ export const PORTFOLIO_DATA = {
       number: "03",
       label: "Base · Contact",
       elevation: "5,364m · Base Camp",
-      title: "Let's Build Together",
-      subtitle: "Reach out for collaborations, product builds, or a conversation.",
+      title: "Get in Touch",
+      subtitle: "Based in Debrecen, Hungary.",
       description:
-        "Always excited to connect with fellow founders, designers, and engineers. Update these links with your real handles in src/data/portfolio.ts before deploying to Vercel.",
+        "Interested in programming, graphics, app development, and community-driven tech projects. Contact details below are placeholders until I add them.",
       highlights: [
         {
           title: "Email",
-          detail: "hello@yesun.dev — fastest way to reach me for projects or inquiries.",
-          tag: "Direct",
-          href: "mailto:hello@yesun.dev",
+          detail: ABOUT_DATA.email,
+          tag: "[Placeholder]",
+        },
+        {
+          title: "Phone",
+          detail: ABOUT_DATA.phone,
+          tag: "[Placeholder]",
         },
         {
           title: "GitHub",
-          detail: "Open-source experiments, prototypes, and production web apps.",
-          tag: "Code",
-          href: "https://github.com",
+          detail: ABOUT_DATA.socials[1].handle,
+          tag: "[Placeholder]",
         },
         {
-          title: "X / LinkedIn",
-          detail: "Sharing design notes, Lighten updates, and works in progress.",
-          tag: "Social",
-          href: "https://x.com",
+          title: "Instagram / LinkedIn",
+          detail: `${ABOUT_DATA.socials[0].handle} · ${ABOUT_DATA.socials[2].handle}`,
+          tag: "[Placeholder]",
         },
       ],
       position: { x: 980, y: 1574 },
     },
   ] as FlagSection[],
-  socials: [
-    { label: "Email", href: "mailto:hello@yesun.dev", handle: "hello@yesun.dev" },
-    { label: "GitHub", href: "https://github.com", handle: "@yesun" },
-    { label: "X", href: "https://x.com", handle: "@yesun" },
-  ] satisfies SocialLink[],
 };

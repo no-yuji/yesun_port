@@ -14,7 +14,7 @@ const DESIGN_HEIGHT = 2796;
 function Introduction({ onAbout }: { onAbout: () => void }) {
   return (
     <div className="hero-introduction">
-      <p className="hero-eyebrow"><span /> DESIGNER · BUILDER · EXPLORER</p>
+      <p className="hero-eyebrow"><span /> {PORTFOLIO_DATA.hero.eyebrow}</p>
       <h1>{PORTFOLIO_DATA.hero.line1}<br />{PORTFOLIO_DATA.hero.line2}</h1>
       <button className="hero-read-more" type="button" onClick={onAbout}>
         {PORTFOLIO_DATA.hero.readMoreLabel} <ArrowUpRight size={16} />
@@ -160,7 +160,6 @@ export function PortfolioScene() {
         modal={activeModal}
         onClose={() => setActiveModal(null)}
         onSelectModal={setActiveModal}
-        onScrollToMountain={scrollToMountain}
       />
     </div>
   );

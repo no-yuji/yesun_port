@@ -14,6 +14,7 @@ export function PortfolioScene() {
   const worldRef = useRef<HTMLDivElement>(null);
   const posterRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const checkpointRef = useRef<HTMLButtonElement>(null);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [paused, setPaused] = useState(false);
 
@@ -88,7 +89,7 @@ export function PortfolioScene() {
           <p>ROOTED IN CURIOSITY.<br /><span>ALWAYS LOOKING UP.</span></p>
           <nav aria-label="Explore the portfolio" className="hero-checkpoints">
             {PORTFOLIO_DATA.flags.map((flag) => (
-              <button key={flag.id} type="button" onClick={() => setActiveModal({ type: "flag", flagId: flag.id })}>
+              <button ref={flag.id === "summit" ? checkpointRef : undefined} key={flag.id} type="button" onClick={() => setActiveModal({ type: "flag", flagId: flag.id })}>
                 <Flag size={12} aria-hidden="true" />
                 <span className="hero-checkpoint-number">{flag.number}</span>
                 {flag.label}
@@ -101,7 +102,7 @@ export function PortfolioScene() {
         modal={activeModal}
         onClose={() => setActiveModal(null)}
         onSelectModal={setActiveModal}
-        onScrollToMountain={() => heroRef.current?.focus()}
+        onScrollToMountain={() => checkpointRef.current?.focus()}
       />
     </>
   );

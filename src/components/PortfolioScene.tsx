@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Flag, Pause, Play } from "lucide-react";
+import { Flag } from "lucide-react";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { ActiveModal, InfoModal } from "@/components/InfoModal";
 import {
-  AntiGravityController,
   DESIGN_HEIGHT,
   DESIGN_WIDTH,
   FloatingBodyOptions,
@@ -45,10 +44,6 @@ export function PortfolioScene() {
   const scaleRef = useRef<number>(1);
   const [scale, setScale] = useState<number>(1);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
-  const engineRef = useRef<AntiGravityController | null>(null);
-  const checkpointRef = useRef<HTMLButtonElement>(null);
-  const [paused, setPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
 
   scaleRef.current = scale;
   const bindBody = (key: keyof typeof FLOATING_BODIES) => (el: HTMLDivElement | null) => {
@@ -71,19 +66,13 @@ export function PortfolioScene() {
     };
   }, []);
 
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(preference.matches);
-    update();
-    preference.addEventListener("change", update);
-    return () => preference.removeEventListener("change", update);
-  }, []);
-
   // Anti-gravity engine: WebGL cloud warp + floating ribbons + vapor particles
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || reducedMotion) return;
-    const engine = startAntiGravity({
+    if (!stage) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
+    return startAntiGravity({
       stage,
       getScale: () => scaleRef.current,
       cloudCanvas: cloudCanvasRef.current,
@@ -95,16 +84,7 @@ export function PortfolioScene() {
         opts,
       })),
     });
-    engineRef.current = engine;
-    return () => {
-      engine.stop();
-      engineRef.current = null;
-    };
-  }, [reducedMotion]);
-
-  useEffect(() => {
-    engineRef.current?.setPaused(paused);
-  }, [paused, reducedMotion]);
+  }, []);
 
   const scrollToMountain = () => {
     const targetY = Math.round(920 * scale);
@@ -112,97 +92,54 @@ export function PortfolioScene() {
   };
 
   return (
-    <div
-      className="scene-root relative min-h-screen w-full overflow-x-hidden bg-[#0a0b0d]"
-      data-motion={paused || reducedMotion ? "paused" : "running"}
-    >
-      {/* Hero overlay: wordmark, headline, founder card and checkpoints.
-          Floats over the top of the scene on tablet/desktop, stacks above it on phones. */}
-      <section className="hero-overlay" aria-label="Yesun's portfolio">
-        <div className="hero-shade" aria-hidden="true" />
-
-        <header className="hero-header">
-          <a className="hero-wordmark" href="/" aria-label="Yesun, home">
-            Y<span>.</span>
-          </a>
-          <span className="hero-edition">A LITTLE CLOSER TO THE EXTRAORDINARY</span>
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0a0b0d]">
+      {/* Mobile-friendly hero header (< 640px) so typography & card stay crisp on phones */}
+      <section className="relative z-20 px-5 pb-6 pt-12 sm:hidden">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-75"
+          style={{
+            backgroundImage: "url('/assets/starfield-top.svg')",
+            backgroundSize: "cover",
+            backgroundPosition: "top center",
+          }}
+        />
+        <div className="relative">
+          <h1 className="font-[family-name:var(--font-space-grotesk)] text-[52px] font-bold leading-[1.02] tracking-tight text-white">
+            <span className="block">{PORTFOLIO_DATA.hero.line1}</span>
+            <span className="block">{PORTFOLIO_DATA.hero.line2}</span>
+          </h1>
           <button
             type="button"
-            className="hero-motion-toggle"
-            aria-label={
-              reducedMotion
-                ? "Animation disabled by your reduced-motion preference"
-                : paused
-                  ? "Resume anti-gravity animation"
-                  : "Pause anti-gravity animation"
-            }
-            aria-pressed={paused}
-            disabled={reducedMotion}
-            onClick={() => setPaused((value) => !value)}
+            onClick={() => setActiveModal({ type: "about" })}
+            className="mt-3 inline-block text-sm text-white underline underline-offset-4 transition hover:text-[#d4b62e]"
           >
-            {paused && !reducedMotion ? <Play size={13} /> : <Pause size={13} />}
-            <span>{reducedMotion ? "Reduced motion" : paused ? "Resume motion" : "Pause motion"}</span>
+            {PORTFOLIO_DATA.hero.readMoreLabel}
           </button>
-        </header>
-
-        <div className="hero-content">
-          <div className="hero-introduction">
-            <p className="hero-eyebrow">
-              <span /> DESIGNER · BUILDER · EXPLORER
-            </p>
-            <h1>
-              {PORTFOLIO_DATA.hero.line1}
-              <br />
-              {PORTFOLIO_DATA.hero.line2}
-            </h1>
-            <button
-              className="hero-read-more"
-              type="button"
-              onClick={() => setActiveModal({ type: "about" })}
-            >
-              {PORTFOLIO_DATA.hero.readMoreLabel} <ArrowUpRight size={16} />
-            </button>
-          </div>
 
           <button
-            className="hero-founder"
             type="button"
             onClick={() => setActiveModal({ type: "lighten" })}
+            className="mt-6 flex w-full items-center gap-4 rounded-[30px] border border-white/10 bg-[rgba(56,58,61,0.75)] p-3.5 text-left backdrop-blur-md transition hover:border-[#d4b62e]/40"
           >
-            <img src="/assets/lighten-icon.svg" alt="" width={66} height={66} />
-            <span>
-              <span className="hero-founder-label">{PORTFOLIO_DATA.lightenCard.badge}</span>
-              <span className="hero-founder-name">
-                {PORTFOLIO_DATA.lightenCard.brand}
+            <img
+              src="/assets/lighten-icon.svg"
+              alt="Lighten app icon"
+              className="h-24 w-24 shrink-0 rounded-[22px]"
+            />
+            <div>
+              <p className="font-[family-name:var(--font-space-grotesk)] text-xl font-bold leading-tight tracking-[-0.02em] text-[#d4b62e]">
+                {PORTFOLIO_DATA.lightenCard.badge}{" "}
+                <span className="underline decoration-[#ffbc02]/40 decoration-dotted">
+                  {PORTFOLIO_DATA.lightenCard.brand}
+                </span>
                 {PORTFOLIO_DATA.lightenCard.suffix}
-              </span>
-              <span className="hero-founder-tagline">{PORTFOLIO_DATA.lightenCard.tagline}</span>
-            </span>
-            <ArrowUpRight className="hero-founder-arrow" size={19} />
+              </p>
+              <p className="mt-1.5 text-xs font-light italic text-white">
+                {PORTFOLIO_DATA.lightenCard.tagline}
+              </p>
+            </div>
           </button>
         </div>
-
-        <footer className="hero-footer">
-          <p>
-            ROOTED IN CURIOSITY.
-            <br />
-            <span>ALWAYS LOOKING UP.</span>
-          </p>
-          <nav aria-label="Explore the portfolio" className="hero-checkpoints">
-            {PORTFOLIO_DATA.flags.map((flag) => (
-              <button
-                ref={flag.id === "summit" ? checkpointRef : undefined}
-                key={flag.id}
-                type="button"
-                onClick={() => setActiveModal({ type: "flag", flagId: flag.id })}
-              >
-                <Flag size={12} aria-hidden="true" />
-                <span className="hero-checkpoint-number">{flag.number}</span>
-                {flag.label}
-              </button>
-            ))}
-          </nav>
-        </footer>
       </section>
 
       {/* Main Proportional Figma Composition Stage (1440 x 2796) */}
@@ -324,12 +261,6 @@ export function PortfolioScene() {
               className="block h-full w-full object-cover"
             />
           </div>
-
-          {/* Breathing warm glow around the moon */}
-          <div
-            className="scene-sun-glow pointer-events-none absolute left-[989px] top-[1145px] h-[620px] w-[620px]"
-            aria-hidden="true"
-          />
 
           {/* Moonlight • cloud reflection (19:4) */}
           <div
@@ -477,8 +408,88 @@ export function PortfolioScene() {
             );
           })}
 
+          {/* Desktop/Tablet Hero Typography & Lighten Card (hidden on <640px where mobile header is shown) */}
+          <div className="hidden sm:block">
+            {/* YOU FOUND YESUN. (1:2969) */}
+            <h1 className="absolute left-[26px] top-[194.17px] w-[668px] font-[family-name:var(--font-space-grotesk)] text-[109.511px] font-bold leading-[1.15] text-white">
+              <span className="block">{PORTFOLIO_DATA.hero.line1}</span>
+              <span className="block">{PORTFOLIO_DATA.hero.line2}</span>
+            </h1>
+
+            {/* read more.. (1:2976) */}
+            <button
+              type="button"
+              onClick={() => setActiveModal({ type: "about" })}
+              className="absolute left-[36px] top-[448.67px] cursor-pointer font-[family-name:var(--font-work-sans)] text-[13px] font-normal leading-normal tracking-[-0.26px] text-white underline [text-decoration-skip-ink:none] [text-underline-position:from-font] transition hover:text-[#d4b62e]"
+            >
+              {PORTFOLIO_DATA.hero.readMoreLabel}
+            </button>
+
+            {/* Curved arrow pointing down (1:2978) */}
+            <button
+              type="button"
+              onClick={scrollToMountain}
+              aria-label="Scroll down to mountain"
+              className="absolute left-[12.35px] top-[466.49px] z-10 h-[466.09px] w-[183.54px] cursor-pointer opacity-90 transition hover:opacity-100"
+            >
+              <img
+                src="/assets/arrow-down.svg"
+                alt=""
+                width={184.53}
+                height={466.91}
+                className="block h-full w-full"
+              />
+            </button>
+
+            {/* Lighten Founder Card (44:3437 + 1:2970) */}
+            <button
+              type="button"
+              onClick={() => setActiveModal({ type: "lighten" })}
+              className="group absolute left-[31px] top-[497.73px] z-20 flex min-h-[184.97px] w-[355px] cursor-pointer flex-col items-end justify-center rounded-[39.237px] border border-white/5 bg-[rgba(56,58,61,0.75)] py-[24px] pl-[50px] pr-[6px] text-left backdrop-blur-md transition duration-300 hover:border-[#d4b62e]/40 hover:bg-[rgba(62,65,69,0.85)] hover:shadow-[0_18px_50px_rgba(0,0,0,0.45)]"
+            >
+              {/* App icon (1:2970) */}
+              <img
+                src="/assets/lighten-icon.svg"
+                alt="Lighten app icon"
+                width={190}
+                height={190}
+                className="pointer-events-none absolute left-[-4px] top-[-2.73px] h-[190px] w-[190px] transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <div className="flex w-[156px] flex-col gap-[4px]">
+                <p className="font-[family-name:var(--font-space-grotesk)] text-[26.246px] font-bold leading-normal tracking-[-0.5249px] text-[#d4b62e]">
+                  <span>{PORTFOLIO_DATA.lightenCard.badge} </span>
+                  <span className="underline decoration-[#ffbc02]/38 decoration-[3%] decoration-dotted [text-decoration-skip-ink:none]">
+                    {PORTFOLIO_DATA.lightenCard.brand}
+                  </span>
+                  <span>{PORTFOLIO_DATA.lightenCard.suffix}</span>
+                </p>
+                <p className="h-[30px] font-[family-name:var(--font-work-sans)] text-[11.595px] font-light italic leading-normal tracking-[-0.2319px] text-white">
+                  {PORTFOLIO_DATA.lightenCard.tagline}
+                </p>
+              </div>
+            </button>
+          </div>
         </div>
       </div>
+
+      {/* Subtle floating bottom expedition bar */}
+      <nav
+        aria-label="Mountain checkpoints"
+        className="fixed bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/12 bg-[#121419]/85 p-1.5 shadow-2xl backdrop-blur-xl"
+      >
+        {PORTFOLIO_DATA.flags.map((flag) => (
+          <button
+            key={flag.id}
+            type="button"
+            onClick={() => setActiveModal({ type: "flag", flagId: flag.id })}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+          >
+            <Flag className="h-3 w-3 text-[#e03824]" />
+            <span className="hidden xs:inline sm:inline">{flag.label}</span>
+            <span className="sm:hidden">{flag.number}</span>
+          </button>
+        ))}
+      </nav>
 
       <InfoModal
         modal={activeModal}

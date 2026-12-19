@@ -4,20 +4,20 @@ Personal portfolio built from your Figma design using **Next.js (App Router)**, 
 
 ## Features
 
-- Layered scene from the Figma design: night sky, cumulus bank, red moon and Mount Everest, scaled from a 1440 × 2796 artboard
-- Hero overlay: **Y.** wordmark, tagline, **YOU FOUND YESUN.** headline, **Founder of Lighten** card, and the checkpoint pill. It floats over the first screen on tablet and desktop, and stacks above the scene on phones
-- Three interactive **Info** flags planted along Everest (`01 · Summit · About`, `02 · Ridge · Work`, `03 · Base · Contact`)
+- Faithful layered implementation of the Figma night-sky, cloud, red full moon, and Mount Everest scene
+- Interactive **Info** flags planted along Everest (`01 · Summit · About`, `02 · Ridge · Work`, `03 · Base · Contact`)
+- Interactive **read more..** story modal and **Founder of Lighten** spotlight card
 - **Anti-gravity animation engine** ([`src/lib/antiGravity.ts`](src/lib/antiGravity.ts)), one `requestAnimationFrame` loop:
   - **WebGL cloud shader**: the cumulus bank is warped live on the GPU. Billows boil upward, cloud masses lift and sink on their own, the pointer stirs a vortex, and a click sends out a shockwave ring that throws the clouds up
   - **Floating little clouds**: mist ribbons and small clouds hover on spring and buoyancy physics. They tilt with momentum, get pushed by the pointer, and lag upward when you scroll
   - **Vapor and ice motes**: canvas particles that fall *upwards*, swirling around the cursor and bursting on click
-- **Pause motion** toggle freezes every animation in place. With `prefers-reduced-motion` the scene stays still and the toggle shows "Reduced motion"
-- Static illustration fallback when WebGL is unavailable
+  - Falls back to the static illustration without WebGL or with `prefers-reduced-motion`
+- Scroll parallax on the cloud bank and moon, plus twinkling stars
 - Centralized content configuration in [`src/data/portfolio.ts`](src/data/portfolio.ts)
 
 ## Customizing Your Content
 
-Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to replace placeholder copy, project details, Lighten links, and social/contact handles (`hello@yesun.dev`, GitHub, X, etc.). All static illustrations live in `public/assets/`. The hero overlay styles live in [`src/app/globals.css`](src/app/globals.css).
+Edit [`src/data/portfolio.ts`](src/data/portfolio.ts) to replace placeholder copy, project details, Lighten links, and social/contact handles (`hello@yesun.dev`, GitHub, X, etc.). All static illustrations live in `public/assets/`.
 
 ## Local Development
 
@@ -37,14 +37,6 @@ npm run build
 
 # Preview the production build locally
 npm run start
-```
-
-```bash
-# Animation lifecycle, DPR, reduced motion, refresh-rate, and parallax regression checks
-npm test
-
-# TypeScript without touching generated build-info files
-npm run typecheck
 ```
 
 ## Deploying to Vercel

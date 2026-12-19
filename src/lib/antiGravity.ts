@@ -697,13 +697,7 @@ export interface EngineParts {
   moon: HTMLElement | null;
 }
 
-export interface AntiGravityController {
-  stop: () => void;
-  /** Freeze every effect in place (the last frame stays on screen). */
-  setPaused: (paused: boolean) => void;
-}
-
-export function startAntiGravity(parts: EngineParts): AntiGravityController {
+export function startAntiGravity(parts: EngineParts): () => void {
   const { stage, getScale } = parts;
   const lowPower =
     window.matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4;
@@ -723,7 +717,6 @@ export function startAntiGravity(parts: EngineParts): AntiGravityController {
   };
 
   // raw pointer target; the field position chases it with a spring
-  let paused = false;
   let tx = field.mx;
   let ty = field.my;
   let lastPointer = 0;
@@ -776,7 +769,6 @@ export function startAntiGravity(parts: EngineParts): AntiGravityController {
     field.pointerActive = false;
   };
   const onDown = (e: PointerEvent) => {
-    if (paused) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest("button, a, [role='dialog']")) return;
     const p = toDesign(e.clientX, e.clientY);
@@ -808,7 +800,7 @@ export function startAntiGravity(parts: EngineParts): AntiGravityController {
   const frame = (now: number) => {
     if (!running) return;
     raf = requestAnimationFrame(frame);
-    if (document.hidden || paused) {
+    if (document.hidden) {
       last = now;
       return;
     }
@@ -859,7 +851,7 @@ export function startAntiGravity(parts: EngineParts): AntiGravityController {
   };
   raf = requestAnimationFrame(frame);
 
-  const stop = () => {
+  return () => {
     running = false;
     cancelAnimationFrame(raf);
     window.removeEventListener("pointermove", onMove);
@@ -868,12 +860,5 @@ export function startAntiGravity(parts: EngineParts): AntiGravityController {
     window.removeEventListener("scroll", onScroll);
     if (parts.cloudFallback) parts.cloudFallback.style.visibility = "";
     if (parts.cloudCanvas) parts.cloudCanvas.style.opacity = "0";
-  };
-
-  return {
-    stop,
-    setPaused: (value: boolean) => {
-      paused = value;
-    },
   };
 }

@@ -12,83 +12,6 @@
   }
 }
 
-/* ───────────── Hero overlay (wordmark, headline, founder card, checkpoints) ─────────────
-   Floats over the first screen of the layered scene on tablet/desktop. Only the controls
-   catch the pointer, so the sky behind stays interactive for the anti-gravity shockwaves. */
-.hero-overlay {
-  --cream: #f3efe5;
-  position: absolute;
-  inset: 0 0 auto 0;
-  z-index: 30;
-  min-height: 100svh;
-  color: var(--cream);
-  display: flex;
-  flex-direction: column;
-  padding: clamp(22px, 3.7vw, 64px);
-  pointer-events: none;
-}
-.hero-overlay a,
-.hero-overlay button {
-  pointer-events: auto;
-}
-.hero-shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgb(5 10 15 / .4), transparent 65%),
-    linear-gradient(180deg, rgb(5 10 15 / .15), transparent 22%);
-  /* fade out before the overlay ends so scrolling never reveals an edge */
-  mask-image: linear-gradient(180deg, #000 65%, transparent 100%);
-}
-
-.hero-header, .hero-footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.hero-wordmark { font-size: 30px; font-weight: 700; letter-spacing: -.08em; line-height: 1; text-decoration: none; }
-.hero-wordmark span { color: #df6247; }
-.hero-edition, .hero-eyebrow, .hero-footer p { font-size: 9px; font-weight: 500; letter-spacing: .18em; }
-.hero-edition { color: rgb(243 239 229 / .62); }
-.hero-motion-toggle { display: flex; gap: 8px; align-items: center; font-size: 10px; color: rgb(243 239 229 / .74); min-height: 44px; cursor: pointer; }
-.hero-motion-toggle:disabled { cursor: default; opacity: .7; }
-.hero-content { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: clamp(24px, 5svh, 64px); padding: 8svh 0 9svh; }
-.hero-eyebrow { margin-bottom: 22px; color: rgb(243 239 229 / .68); display: flex; align-items: center; gap: 9px; }
-.hero-eyebrow > span { width: 5px; height: 5px; background: #dbb064; border-radius: 50%; }
-.hero-introduction h1 { font-family: var(--font-space-grotesk), sans-serif; font-weight: 700; font-size: clamp(62px, 7.8vw, 124px); line-height: .96; letter-spacing: -.065em; text-shadow: 0 2px 24px rgb(5 10 15 / .35); }
-.hero-read-more { display: flex; gap: 16px; align-items: center; margin-top: 24px; color: rgb(243 239 229 / .7); font-size: 12px; min-height: 44px; cursor: pointer; }
-.hero-read-more svg { transition: transform .2s; }
-.hero-read-more:hover svg { transform: translate(2px, -2px); }
-.hero-founder { display: flex; align-items: center; text-align: left; gap: 15px; padding: 16px 18px 16px 12px; border: 1px solid rgb(243 239 229 / .18); border-radius: 18px; background: rgb(27 32 35 / .85); backdrop-filter: blur(8px); cursor: pointer; transition: border-color .2s, background-color .2s; }
-.hero-founder:hover { border-color: #bda36c; background: rgb(38 42 43 / .96); }
-.hero-founder > img { border-radius: 16px; width: 66px; height: 66px; }
-.hero-founder-label, .hero-founder-name, .hero-founder-tagline { display: block; }
-.hero-founder-label { font-size: 9px; letter-spacing: .16em; color: rgb(243 239 229 / .58); margin-bottom: 3px; }
-.hero-founder-name { font-family: var(--font-space-grotesk), sans-serif; font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -.04em; color: #e1c976; }
-.hero-founder-tagline { margin-top: 5px; font-size: 10px; color: rgb(243 239 229 / .67); font-style: italic; }
-.hero-founder-arrow { align-self: flex-start; margin-left: 16px; color: #d4c59f; }
-.hero-footer { margin-top: auto; }
-.hero-footer p { color: rgb(243 239 229 / .65); line-height: 1.9; font-size: 8px; }
-.hero-footer p > span { color: rgb(243 239 229 / .4); }
-.hero-checkpoints { display: flex; gap: 6px; border: 1px solid rgb(243 239 229 / .2); padding: 5px; border-radius: 30px; background: rgb(14 20 26 / .8); backdrop-filter: blur(10px); }
-.hero-checkpoints button { min-height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 24px; font-size: 11px; cursor: pointer; transition: background-color .2s; }
-.hero-checkpoints button:hover { background: rgb(243 239 229 / .09); }
-.hero-checkpoints svg { color: #dd7255; }
-.hero-checkpoint-number { color: rgb(243 239 229 / .4); font-size: 9px; }
-.hero-overlay :focus-visible { outline: 2px solid #e1c976; outline-offset: 6px; }
-
-/* Warm glow that breathes around the moon inside the scene */
-.scene-sun-glow {
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  mix-blend-mode: screen;
-  background: radial-gradient(ellipse, rgb(220 74 42 / .22), rgb(181 52 30 / .07) 40%, transparent 70%);
-  animation: hero-breathe 12s ease-in-out infinite;
-}
-
-/* ───────────── Scene animations ───────────── */
-@keyframes hero-breathe {
-  0%, 100% { opacity: .55; }
-  50% { opacity: 1; }
-}
-
 @keyframes twinkle {
   0%,
   100% {
@@ -98,6 +21,26 @@
   50% {
     opacity: 0.95;
     transform: scale(1.18);
+  }
+}
+
+@keyframes mistDrift {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(18px, 0px, 0px);
+  }
+}
+
+@keyframes mistDriftReverse {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(-16px, 0px, 0px);
   }
 }
 
@@ -128,6 +71,14 @@
   animation-delay: var(--twinkle-delay, 0s);
 }
 
+.animate-mist-drift {
+  animation: mistDrift 18s ease-in-out infinite;
+}
+
+.animate-mist-drift-reverse {
+  animation: mistDriftReverse 22s ease-in-out infinite;
+}
+
 .animate-flag-pulse {
   animation: flagPulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
@@ -137,60 +88,16 @@
   animation: flagSway 4s ease-in-out infinite;
 }
 
-/* The motion toggle freezes the CSS loops along with the anti-gravity engine */
-.scene-root[data-motion="paused"] .animate-twinkle,
-.scene-root[data-motion="paused"] .animate-flag-pulse,
-.scene-root[data-motion="paused"] .animate-flag-sway,
-.scene-root[data-motion="paused"] .scene-sun-glow {
-  animation-play-state: paused;
-}
-
-/* ───────────── Phones: headline stacks above the scene ───────────── */
-@media (max-width: 640px) {
-  .hero-overlay {
-    position: relative;
-    min-height: auto;
-    padding: 20px 20px 28px;
-    background: url("/assets/starfield-top.svg") top center / cover no-repeat, #0a0b0d;
-  }
-  .hero-shade { display: none; }
-  .hero-edition { display: none; }
-  .hero-content { justify-content: flex-start; padding: 8svh 0 5svh; gap: 30px; }
-  .hero-introduction h1 { font-size: clamp(52px, 13vw, 82px); }
-  .hero-eyebrow { font-size: 8px; letter-spacing: .12em; margin-bottom: 18px; }
-  .hero-read-more { font-size: 11px; margin-top: 15px; gap: 9px; }
-  .hero-founder { padding: 12px; gap: 10px; }
-  .hero-founder > img { height: 54px; width: 54px; }
-  .hero-founder-name { font-size: 21px; }
-  .hero-founder-arrow { margin-left: 4px; }
-  .hero-footer { align-items: flex-start; gap: 18px; flex-direction: column; }
-  .hero-checkpoints { align-self: stretch; justify-content: space-between; gap: 0; }
-  .hero-checkpoints button { padding: 0 10px; gap: 6px; }
-}
-
-@media (max-height: 560px) and (min-width: 641px) {
-  .hero-overlay { padding: 18px 28px; }
-  .hero-content { padding: 14px 0; gap: 18px; flex-direction: row; align-items: center; justify-content: space-between; }
-  .hero-introduction h1 { font-size: 56px; }
-  .hero-eyebrow { margin-bottom: 12px; }
-  .hero-read-more { margin-top: 10px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .animate-twinkle,
+  .animate-mist-drift,
+  .animate-mist-drift-reverse,
   .animate-flag-pulse,
-  .animate-flag-sway,
-  .scene-sun-glow {
+  .animate-flag-sway {
     animation: none !important;
-  }
-
-  .hero-overlay *,
-  .hero-overlay *::before,
-  .hero-overlay *::after {
-    transition: none !important;
   }
 }

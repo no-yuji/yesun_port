@@ -92,7 +92,16 @@ export function PortfolioScene() {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0a0b0d]">
+    <div
+      className="relative min-h-screen w-full overflow-x-hidden bg-[#0a0b0d]"
+      onClickCapture={(event) => {
+        // Safari does not focus pointer-clicked buttons. Focus the opener before
+        // its handler mounts the dialog so closing can restore the right button.
+        if (!activeModal && event.target instanceof Element) {
+          event.target.closest<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+        }
+      }}
+    >
       {/* Mobile-friendly hero header (< 640px) so typography & card stay crisp on phones */}
       <section className="relative z-20 px-5 pb-6 pt-12 sm:hidden">
         <div
